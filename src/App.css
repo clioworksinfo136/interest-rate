@@ -633,113 +633,6 @@ h1 em {
   font-size: 10px;
 }
 
-.early-history {
-  margin: 0 24px 14px;
-  border: 1px solid #dce2dc;
-  background: #fafbf9;
-}
-
-.early-history-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 10px 14px;
-  border-bottom: 1px solid #e2e7e1;
-}
-
-.early-history-heading > div {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.early-history-heading span {
-  color: #6f7f77;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-}
-
-.early-history-heading strong {
-  color: #263f38;
-  font-family: Georgia, serif;
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.early-history-heading small {
-  color: #98a29c;
-  font-size: 9px;
-}
-
-.early-history-tracks {
-  padding: 5px 14px 8px;
-}
-
-.early-history-track {
-  display: grid;
-  grid-template-columns: 145px minmax(0, 1fr) 75px;
-  gap: 15px;
-  align-items: center;
-  min-height: 53px;
-}
-
-.early-history-name {
-  display: grid;
-  grid-template-columns: 7px 1fr;
-  align-items: center;
-  gap: 3px 7px;
-}
-
-.early-history-name i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.early-history-name strong {
-  color: #344b43;
-  font-size: 9px;
-}
-
-.early-history-name span {
-  grid-column: 2;
-  color: #929d96;
-  font-size: 8px;
-}
-
-.early-history-track svg {
-  width: 100%;
-  height: 48px;
-}
-
-.early-history-track svg line {
-  stroke: #dde3dd;
-}
-
-.early-history-track svg path {
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.early-history-values {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  color: #9aa39e;
-  font-size: 8px;
-}
-
-.early-history-values strong {
-  color: #40564e;
-  font-size: 10px;
-}
-
 .chart-legend {
   min-height: 52px;
   padding: 0 24px;
@@ -749,19 +642,6 @@ h1 em {
   gap: 21px;
   color: #718078;
   font-size: 10px;
-}
-
-.early-history {
-  margin: 0 12px 12px;
-}
-
-.early-history-heading small {
-  display: none;
-}
-
-.early-history-track {
-  grid-template-columns: 105px minmax(120px, 1fr) 60px;
-  gap: 8px;
 }
 
 .chart-legend span {

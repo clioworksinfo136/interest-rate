@@ -9,7 +9,8 @@ export type SeriesId =
   | "year5"
   | "year10"
   | "year30"
-  | "sp500";
+  | "dow"
+  | "nasdaq";
 
 export type Observation = {
   date: string;
@@ -41,7 +42,8 @@ export const SERIES: Array<{
   { id: "year5", fredId: "DGS5", label: "5-year Treasury yield", shortLabel: "5 YEAR", description: "5-year maturity", color: "#3382b8" },
   { id: "year10", fredId: "DGS10", label: "10-year Treasury yield", shortLabel: "10 YEAR", description: "10-year maturity", color: "#5d67b6" },
   { id: "year30", fredId: "DGS30", label: "30-year Treasury yield", shortLabel: "30 YEAR", description: "30-year maturity", color: "#9a63ae" },
-  { id: "sp500", fredId: "SP500", label: "S&P 500 index", shortLabel: "S&P 500", description: "S&P 500 close", color: "#c07830", unit: "index" },
+  { id: "dow", fredId: "%5EDJI", label: "Dow Jones Industrial Average", shortLabel: "DOW JONES", description: "Dow Jones close", color: "#c07830", unit: "index" },
+  { id: "nasdaq", fredId: "%5EIXIC", label: "NASDAQ Composite index", shortLabel: "NASDAQ", description: "NASDAQ Composite close", color: "#bd5367", unit: "index" },
 ];
 
 const CACHE_KEY = "yield-atlas-rates-v1";
@@ -96,6 +98,10 @@ async function getBackendRates(): Promise<InterestDataset> {
 async function getFredRates(): Promise<InterestDataset> {
   const series = await Promise.all(
     SERIES.map(async (meta) => {
+      if (meta.unit === "index") {
+        const observations = await getYahooIndex(meta.id, meta.fredId);
+        return { id: meta.id, observations };
+      }
       const response = await fetch(
         `/fred-data/graph/fredgraph.csv?id=${meta.fredId}&cosd=${FRED_START}`,
         { cache: "no-store" }
@@ -108,6 +114,70 @@ async function getFredRates(): Promise<InterestDataset> {
     })
   );
   return { fetchedAt: new Date().toISOString(), series };
+}
+
+async function getYahooIndex(id: SeriesId, symbol: string): Promise<Observation[]> {
+  const response = await fetch(
+    `/yahoo-data/v8/finance/chart/${symbol}?period1=0&period2=9999999999&interval=1d&events=history`,
+    { cache: "no-store" }
+  );
+  if (!response.ok) {
+    throw new Error(`${id === "dow" ? "Dow Jones" : "NASDAQ"} history unavailable (HTTP ${response.status}).`);
+  }
+
+  const payload = (await response.json()) as {
+    chart?: {
+      result?: Array<{
+        timestamp?: number[];
+        indicators?: { quote?: Array<{ close?: Array<number | null> }> };
+      }>;
+    };
+  };
+  const result = payload.chart?.result?.[0];
+  const timestamps = result?.timestamp ?? [];
+  const closes = result?.indicators?.quote?.[0]?.close ?? [];
+  const observations = timestamps.flatMap((timestamp, index) => {
+    const value = closes[index];
+    return value !== null && Number.isFinite(value)
+      ? [{ date: new Date(timestamp * 1000).toISOString().slice(0, 10), value }]
+      : [];
+  });
+
+  if (id === "dow") {
+    return mergeDowMonthlyBackfill(observations);
+  }
+  return observations;
+}
+
+async function mergeDowMonthlyBackfill(recent: Observation[]): Promise<Observation[]> {
+  const response = await fetch(
+    "/statmuse-data/money/ask/dow-jones-monthly-close-from-1970-to-2026",
+    { cache: "no-store" }
+  );
+  if (!response.ok) return recent;
+  const html = await response.text();
+  const pattern =
+    /&#34;y&#34;:([\d.]+),&#34;open&#34;:[\d.]+,&#34;high&#34;:[\d.]+,&#34;low&#34;:[\d.]+,&#34;close&#34;:([\d.]+),&#34;xTooltipDisplay&#34;:&#34;([^,]+ \d{4})&#34;/g;
+  const historical: Observation[] = [];
+  for (const match of html.matchAll(pattern)) {
+    const date = parseMonthName(`${match[3]}`);
+    const value = Number(match[2]);
+    if (date && date < "1992-01-01" && Number.isFinite(value)) {
+      historical.push({ date, value });
+    }
+  }
+  return [...historical, ...recent].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function parseMonthName(value: string): string | null {
+  const [monthName, year] = value.split(" ");
+  const month = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ].indexOf(monthName);
+  return month >= 0 && /^\d{4}$/.test(year)
+    ? `${year}-${String(month + 1).padStart(2, "0")}-01`
+    : null;
 }
 
 function parseFredCsv(csv: string): Observation[] {

@@ -306,8 +306,6 @@ export function RateChart({ dataset, selected, loading }: Props) {
         )}
       </div>
 
-      <EarlyIndexHistory dataset={dataset} selected={selected} />
-
       <div className="chart-legend">
         {visibleSeries.map((series) => {
           const meta = SERIES.find((item) => item.id === series.id);
@@ -321,76 +319,6 @@ export function RateChart({ dataset, selected, loading }: Props) {
         <small>Scroll or use + / − to zoom · drag to pan</small>
       </div>
     </div>
-  );
-}
-
-function EarlyIndexHistory({
-  dataset,
-  selected,
-}: {
-  dataset: InterestDataset | null;
-  selected: SeriesId[];
-}) {
-  if (!dataset) return null;
-
-  const indexSeries = dataset.series
-    .filter((series) => selected.includes(series.id))
-    .filter((series) => SERIES.find((meta) => meta.id === series.id)?.unit === "index")
-    .map((series) => ({
-      ...series,
-      observations: series.observations.filter((item) => time(item.date) <= EARLY_END),
-    }))
-    .filter((series) => series.observations.length > 0);
-
-  if (!indexSeries.length) return null;
-
-  return (
-    <section className="early-history" aria-label="Index history before 2010">
-      <div className="early-history-heading">
-        <div>
-          <span>EARLY INDEX HISTORY</span>
-          <strong>1971–2009</strong>
-        </div>
-        <small>Dedicated view of observations before 2010</small>
-      </div>
-      <div className="early-history-tracks">
-        {indexSeries.map((series) => {
-          const meta = SERIES.find((item) => item.id === series.id);
-          const first = series.observations[0];
-          const last = series.observations[series.observations.length - 1];
-          const startTime = time(first.date);
-          const endTime = time(last.date);
-          const values = series.observations.map((item) => item.value);
-          const min = Math.min(...values);
-          const max = Math.max(...values);
-          const points = sample(series.observations, 600)
-            .map((item, index) => {
-              const x = 4 + ((time(item.date) - startTime) / Math.max(DAY, endTime - startTime)) * 492;
-              const y = 41 - ((Math.sqrt(item.value) - Math.sqrt(min)) / Math.max(1, Math.sqrt(max) - Math.sqrt(min))) * 33;
-              return `${index ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
-            })
-            .join(" ");
-
-          return (
-            <div className="early-history-track" key={series.id}>
-              <div className="early-history-name">
-                <i style={{ background: meta?.color }} />
-                <strong>{meta?.shortLabel}</strong>
-                <span>{first.date.slice(0, 4)} — 2009</span>
-              </div>
-              <svg viewBox="0 0 500 48" role="img" aria-label={`${meta?.label} from ${first.date} through 2009`}>
-                <line x1="4" x2="496" y1="42" y2="42" />
-                <path d={points} stroke={meta?.color} />
-              </svg>
-              <div className="early-history-values">
-                <span>{first.value.toLocaleString("en-US", { maximumFractionDigits: 2 })}</span>
-                <strong>{last.value.toLocaleString("en-US", { maximumFractionDigits: 2 })}</strong>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 

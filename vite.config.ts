@@ -11,6 +11,16 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/fred-data/, ""),
       },
+      "/yahoo-data": {
+        target: "https://query1.finance.yahoo.com",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/yahoo-data/, ""),
+      },
+      "/statmuse-data": {
+        target: "https://www.statmuse.com",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/statmuse-data/, ""),
+      },
     },
   },
 });

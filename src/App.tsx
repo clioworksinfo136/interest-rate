@@ -4,7 +4,7 @@ import { SERIES, getInterestRates, readCachedRates } from "./lib/rates";
 import type { InterestDataset, SeriesId } from "./lib/rates";
 import "./App.css";
 
-const DEFAULT_SELECTION: SeriesId[] = ["year2", "year10", "year30", "sp500"];
+const DEFAULT_SELECTION: SeriesId[] = ["year2", "year10", "year30", "dow", "nasdaq"];
 
 function App() {
   const [dataset, setDataset] = useState<InterestDataset | null>(() => readCachedRates());
