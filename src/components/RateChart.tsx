@@ -399,7 +399,10 @@ function makeTimeTicks(range: TimeRange) {
 
 function formatAxisDate(timestamp: number, range: TimeRange) {
   const years = (range[1] - range[0]) / (365.25 * DAY);
-  if (years < 1.5) return new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit", timeZone: "UTC" }).format(timestamp);
+  if (years < 1.5) {
+    const date = new Date(timestamp);
+    return `${String(date.getUTCFullYear()).slice(-2)}/${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  }
   return String(new Date(timestamp).getUTCFullYear());
 }
 
