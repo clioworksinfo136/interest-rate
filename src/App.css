@@ -409,15 +409,17 @@ h1 em {
 }
 
 .chart-toolbar {
-  height: 61px;
-  padding: 0 24px;
+  min-height: 61px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 18px;
 }
 
 .period-tabs,
-.zoom-tools {
+.zoom-tools,
+.range-tools {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -450,11 +452,44 @@ h1 em {
   border-color: #ccd6d0;
 }
 
-.zoom-tools > span {
+.range-tools {
+  gap: 10px;
+}
+
+.month-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.month-control span {
   font-size: 8px;
-  letter-spacing: 0.12em;
-  color: #9aa59f;
-  margin-right: 5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: #89968f;
+}
+
+.month-control input {
+  height: 30px;
+  width: 125px;
+  border: 1px solid #d8dfda;
+  border-radius: 2px;
+  background: #fafcf9;
+  color: #385148;
+  padding: 0 7px;
+  font: inherit;
+  font-size: 10px;
+}
+
+.month-control input:focus {
+  outline: 2px solid rgba(61, 156, 134, 0.22);
+  outline-offset: 1px;
+  border-color: #91b3a5;
+}
+
+.range-separator {
+  color: #a1aaa5;
+  font-size: 12px;
 }
 
 .zoom-tools button {
@@ -743,7 +778,10 @@ footer {
 
   .chart-toolbar {
     padding: 0 12px;
-    gap: 8px;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
 
   .period-tabs {
@@ -754,8 +792,23 @@ footer {
     min-width: 34px;
   }
 
-  .zoom-tools > span,
-  .zoom-tools .reset-button {
+  .range-tools {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .month-control {
+    flex: 1;
+  }
+
+  .month-control input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .zoom-tools .reset-button,
+  .range-separator {
     display: none;
   }
 

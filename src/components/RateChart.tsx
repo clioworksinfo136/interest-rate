@@ -47,6 +47,8 @@ export function RateChart({ dataset, selected, loading }: Props) {
   const visibleRange = range && fullRange
     ? clampRange(range, fullRange)
     : fullRange;
+  const startInput = visibleRange ? toMonthInput(visibleRange[0]) : "";
+  const endInput = visibleRange ? toMonthInput(visibleRange[1]) : "";
 
   const visibleSeries = useMemo(
     () =>
@@ -104,6 +106,21 @@ export function RateChart({ dataset, selected, loading }: Props) {
     if (!fullRange) return;
     setRange([fullRange[0], Math.min(fullRange[1], EARLY_END)]);
     setActivePreset("EARLY");
+    setHover(null);
+  };
+
+  const updateRangeEndpoint = (endpoint: "start" | "end", month: string) => {
+    if (!fullRange || !visibleRange || !month) return;
+    const requested = parseMonthInput(month, endpoint);
+    if (!Number.isFinite(requested)) return;
+    const nextRange: TimeRange =
+      endpoint === "start"
+        ? [requested, visibleRange[1]]
+        : [visibleRange[0], requested];
+
+    if (nextRange[0] >= nextRange[1]) return;
+    setRange(clampRange(nextRange, fullRange));
+    setActivePreset("");
     setHover(null);
   };
 
@@ -167,15 +184,41 @@ export function RateChart({ dataset, selected, loading }: Props) {
             Early era
           </button>
         </div>
-        <div className="zoom-tools" aria-label="Chart zoom controls">
-          <span>DRAG TO PAN</span>
-          <button onClick={() => zoom(0.5)} aria-label="Zoom in">
-            <svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10" /></svg>
-          </button>
-          <button onClick={() => zoom(2)} aria-label="Zoom out">
-            <svg viewBox="0 0 20 20"><path d="M5 10h10" /></svg>
-          </button>
-          <button className="reset-button" onClick={() => setPreset(null, "MAX")}>Reset</button>
+        <div className="range-tools">
+          <label className="month-control">
+            <span>START</span>
+            <input
+              type="month"
+              value={startInput}
+              min={fullRange ? toMonthInput(fullRange[0]) : undefined}
+              max={endInput}
+              onChange={(event) => updateRangeEndpoint("start", event.target.value)}
+              disabled={!fullRange}
+              aria-label="Chart start year and month"
+            />
+          </label>
+          <span className="range-separator" aria-hidden="true">→</span>
+          <label className="month-control">
+            <span>END</span>
+            <input
+              type="month"
+              value={endInput}
+              min={startInput}
+              max={fullRange ? toMonthInput(fullRange[1]) : undefined}
+              onChange={(event) => updateRangeEndpoint("end", event.target.value)}
+              disabled={!fullRange}
+              aria-label="Chart end year and month"
+            />
+          </label>
+          <div className="zoom-tools" aria-label="Chart zoom controls">
+            <button onClick={() => zoom(0.5)} aria-label="Zoom in">
+              <svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10" /></svg>
+            </button>
+            <button onClick={() => zoom(2)} aria-label="Zoom out">
+              <svg viewBox="0 0 20 20"><path d="M5 10h10" /></svg>
+            </button>
+            <button className="reset-button" onClick={() => setPreset(null, "MAX")}>Reset</button>
+          </div>
         </div>
       </div>
 
@@ -324,6 +367,19 @@ export function RateChart({ dataset, selected, loading }: Props) {
 
 function time(date: string) {
   return Date.parse(`${date}T00:00:00Z`);
+}
+
+function toMonthInput(timestamp: number) {
+  const date = new Date(timestamp);
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function parseMonthInput(month: string, endpoint: "start" | "end") {
+  const [year, monthNumber] = month.split("-").map(Number);
+  if (!year || !monthNumber) return Number.NaN;
+  return endpoint === "start"
+    ? Date.UTC(year, monthNumber - 1, 1)
+    : Date.UTC(year, monthNumber, 0, 23, 59, 59, 999);
 }
 
 function clampRange(range: TimeRange, full: TimeRange, minSpan = DAY): TimeRange {
